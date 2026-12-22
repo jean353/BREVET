@@ -4,7 +4,7 @@ BREVET is a Next.js App Router application using server-side functionality, API 
 
 ## Runtime requirements
 
-- Node.js 20.x (also recorded in `.nvmrc`)
+- Node.js 22.x LTS (see `.nvmrc`)
 - npm and the repository's `package-lock.json`
 - A reachable MySQL database
 - A hosting plan that supports a persistent Node.js process running `npm run start`
@@ -68,7 +68,7 @@ Never run `prisma migrate dev`, `prisma db push`, or destructive schema commands
 
 Do not purchase or deploy until HostDive confirms in writing that the exact plan includes:
 
-- Node.js 20.x and a persistent process suitable for Next.js `next start`.
+- Node.js 22.x and a persistent process suitable for Next.js `next start`.
 - Support for Next.js App Router server rendering and API routes.
 - SSH or an equivalent terminal/build workflow, with npm commands.
 - Environment variables/secrets.
