@@ -2,7 +2,7 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "deployment/hostdive" ]
   pull_request:
     branches: [ "main" ]
 
@@ -10,7 +10,6 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
 
-    # We use a MySQL service to ensure Prisma can validate the schema if needed
     services:
       mysql:
         image: mysql:8.0
@@ -32,23 +31,18 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Cache Next.js build
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.npm
-            ${{ github.workspace }}/.next/cache
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-${{ hashFiles('**/*.[jt]s', '**/*.[jt]sx') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json') }}-
+      - name: Validate Prisma schema
+        run: npx prisma validate
+        env:
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/brevet_db
 
-      - name: Prisma Generate
+      - name: Generate Prisma Client
         run: npx prisma generate
 
       - name: Run Linter
@@ -58,5 +52,5 @@ jobs:
         run: npm run build
         env:
           DATABASE_URL: mysql://root:root@127.0.0.1:3306/brevet_db
-          NEXTAUTH_SECRET: default-secret-for-ci
+          NEXTAUTH_SECRET: ci-only-secret-not-for-production
           NEXTAUTH_URL: http://localhost:3000
