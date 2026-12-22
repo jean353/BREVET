@@ -1,94 +1,65 @@
 # Brevet Hub - Intellectual Property Marketplace
 
-Brevet Hub is a modern, high-performance web platform designed to connect patent inventors with potential buyers and licensees worldwide. Built on top of a robust tech stack, it provides a seamless and secure environment to browse, manage, and transact intellectual properties.
+Brevet Hub connects patent inventors with potential buyers and licensees.
 
-## 🚀 Technology Stack
+## Technology
 
-- **Framework**: [Next.js 14](https://nextjs.org/) (App Router)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Database**: [MySQL](https://www.mysql.com/) via [Prisma ORM](https://www.prisma.io/)
-- **Authentication**: [NextAuth.js](https://next-auth.js.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/) with a dark-mode-first glassmorphism aesthetic
-- **Components**: [Radix UI](https://www.radix-ui.com/) primitives
-- **Icons**: [Lucide React](https://lucide.dev/)
+- Next.js 14 App Router and React 18
+- TypeScript
+- MySQL with Prisma ORM
+- NextAuth.js
+- Tailwind CSS, Radix UI and Lucide React
 
-## 🛠️ Prerequisites
+## Requirements
 
-Ensure you have the following installed before proceeding:
-- **Node.js** (v18+)
-- **MySQL Server** (e.g., via XAMPP, WAMP, or Docker)
-- **Git**
+- Node.js 20 (see `.nvmrc`)
+- npm
+- MySQL 8 or a compatible MySQL service
 
-## 📦 Local Setup & Installation
+## Local installation
 
-1. **Clone the repository**
+1. Clone the repository and enter the project directory:
    ```bash
    git clone https://github.com/jean353/BREVET.git
    cd BREVET
    ```
-
-2. **Install dependencies**
+2. Install dependencies:
    ```bash
-   npm install
+   npm ci
    ```
-
-3. **Configure Environment Variables**
-   Ensure your `.env` file matches your MySQL configuration:
-   ```env
-   # Database (MySQL)
-   DATABASE_URL="mysql://root:@localhost:3306/brevet_db"
-
-   # NextAuth
-   NEXTAUTH_URL="http://localhost:3000"
-   NEXTAUTH_SECRET="change-this-to-a-random-secret-for-production"
-   ```
-
-4. **Initialize Database**
-   Push the Prisma schema to your running MySQL instance and run the seed script to generate the Admin account:
+3. Copy `.env.example` to `.env` and set valid local values. Never commit `.env`.
+4. For a new, disposable development database only, synchronize the Prisma schema:
    ```bash
    npx prisma db push
-   npx prisma db seed
    ```
-
-5. **Start the Development Server**
+   Do not run `db push` against a production database or a database containing valuable data without a reviewed migration plan and a verified backup.
+5. Start the development server:
    ```bash
    npm run dev
    ```
-   Open `http://localhost:3000` to interact with the application.
 
-## 🛡️ Admin Access
+Open http://localhost:3000.
 
-By default, an Admin account is created during the `npx prisma db seed` process to manage patent verifications and the platform dashboard.
+## Administrator initialization
 
-- **Email**: `admin@brevethub.com`
-- **Password**: `AdminPassword123!`
+The seed script no longer contains a default administrator password. To create the initial administrator, set `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` (at least 12 characters) in the environment, then run:
 
-*Note: Change this password immediately if deploying to production!*
+```bash
+npx prisma db seed
+```
 
-## 🧑‍💻 Usage & Workflows
+The seed is create-only: if that email already exists, it does not reset the existing account's password. Remove the seed credentials from the environment after initialization.
 
-### Inventors
-- **Registration**: Register an account with the role "INVENTOR".
-- **Dashboard**: Use the specific inventor dashboard to submit new patents.
-- **Verification**: New patents begin in the `PENDING` state and require platform Admin approval before they join the live Marketplace.
+## Deployment
 
-### Buyers
-- **Marketplace**: Browse all `VERIFIED` patents with extensive filters (Price, Category, Newest, etc).
-- **Communication**: Directly message inventors via the native messaging feature to negotiate sales or licenses.
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the deployment checklist, required environment variables and database safety notes. BREVET requires a Node.js server runtime; a static-only hosting plan is not sufficient.
 
-### Admins
-- **Verification Queue**: Access `/admin` to approve or reject pending patents. Only verified patents are displayed to buyers.
+## Main workflows
 
-## 🔄 CI/CD Automation
+- Inventors can register and submit patents.
+- Buyers can browse verified patents and contact inventors.
+- Administrators can review and approve or reject submitted patents.
 
-This project is configured using **GitHub Actions**. Upon every `push` or `pull_request` to the `main` branch, the workflow will automatically:
-1. Set up Node.js.
-2. Install dependencies.
-3. Validate and generate the Prisma Client.
-4. Run ESLint.
-5. Create a Production Build of the Next.js application to ensure code integrity.
+## CI
 
-You can find the configuration in `.github/workflows/ci.yml`.
-
----
-*Built for innovators, by innovators.*
+GitHub Actions runs dependency installation, Prisma validation/generation, linting and a production build. See `.github/workflows/ci.yml`.
